@@ -1,0 +1,69 @@
+const assert = require('node:assert/strict');
+const vscode = require('vscode');
+const { workspace, window, commands, languages, Uri } = vscode;
+
+async function waitFor(check, message) {
+  for (let i = 0; i < 200; i++) {
+    if (check()) return;
+    await new Promise(resolve => setTimeout(resolve, 100));
+  }
+  throw new Error('Timed out: ' + message + ' ' + JSON.stringify(languages.getDiagnostics().map(([uri]) => [uri.path, codes(uri)])));
+}
+
+function issues(uri) {
+  return languages.getDiagnostics(uri).filter(d => d.source === 'aplint');
+}
+
+function codes(uri) {
+  return issues(uri).map(d => d.code).sort().join(',');
+}
+
+exports.run = async () => {
+  const root = workspace.workspaceFolders[0].uri;
+  assert.equal(root.fsPath, Uri.file(process.env.APLINT_TEST_ROOT).fsPath, 'Only run against a sandbox copy');
+  const open = async (path, expected) => {
+    const uri = Uri.joinPath(root, 'force-app/main/default', path);
+    const doc = await workspace.openTextDocument(uri);
+    await window.showTextDocument(doc, { preview: false });
+    await waitFor(() => codes(uri) === expected, path + ' expected ' + expected);
+    console.log('PASS', path, expected);
+    return doc;
+  };
+  const original = 'AL108,AL203,AL212';
+  const doc = await open('classes/SandboxTest.cls', original);
+  const { uri } = doc;
+  const disk = await workspace.fs.readFile(uri);
+  const annotation = () => issues(uri).find(d => d.code === 'AL212');
+  assert.equal(annotation().severity, vscode.DiagnosticSeverity.Error);
+  const apply = async (kind, range, matches) => {
+    const actions = await commands.executeCommand('vscode.executeCodeActionProvider', uri, range, kind);
+    const action = actions.find(matches);
+    assert.ok(action?.edit, 'Missing ' + kind);
+    assert.ok(await workspace.applyEdit(action.edit));
+  };
+  await apply('quickfix', annotation().range, a => a.title.includes('AL212'));
+  await waitFor(() => codes(uri) === 'AL108,AL203', 'single quick fix');
+  assert.ok(doc.getText().startsWith('@IsTest'));
+  await apply('source.fixAll.aplint', doc.lineAt(0).range, a => a.kind?.value === 'source.fixAll.aplint');
+  await waitFor(() => codes(uri) === '', 'fix all');
+  assert.ok(!doc.getText().includes('Integer unused;'));
+  assert.ok(doc.getText().includes('if (name != null) { System.assertEquals'));
+  assert.ok(doc.isDirty);
+  assert.deepEqual(await workspace.fs.readFile(uri), disk);
+  console.log('PASS quick fix, fix all and unsaved diagnostics');
+  await commands.executeCommand('workbench.action.files.revert');
+  await waitFor(() => codes(uri) === original, 'revert');
+  const trigger = await open('triggers/AccountSandbox.trigger', 'AL205');
+  const flow = await open('flows/Sandbox.flow-meta.xml', 'AL705,AL705');
+  const js = await open('lwc/sandbox/sandbox.js', 'SandboxMarker');
+  assert.equal(issues(js.uri)[0].message, 'Resolve this sandbox marker.');
+  const config = Uri.joinPath(root, 'aplint.toml');
+  const settings = Buffer.from(await workspace.fs.readFile(config)).toString();
+  await workspace.fs.writeFile(config, Buffer.from(settings.replace('severity = "error"', 'severity = "info"')));
+  await waitFor(() => annotation()?.severity === vscode.DiagnosticSeverity.Information, 'config reload');
+  console.log('PASS live configuration reload');
+  await commands.executeCommand('aplint.restart');
+  await waitFor(() => codes(uri) === original && codes(trigger.uri) === 'AL205' &&
+    codes(flow.uri) === 'AL705,AL705' && codes(js.uri) === 'SandboxMarker', 'restart');
+  console.log('PASS restart');
+};

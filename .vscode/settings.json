@@ -1,0 +1,4 @@
+{
+  "aplint.additionalFilePatterns": ["**/*.js"],
+  "files.autoSave": "off"
+}

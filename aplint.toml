@@ -1,0 +1,11 @@
+select = ["AL108", "AL203", "AL205", "AL212", "AL705", "AL901", "SandboxMarker"]
+
+[rules.AL212]
+severity = "error"
+
+[[regex]]
+name = "SandboxMarker"
+pattern = "REVIEW_ME"
+message = "Resolve this sandbox marker."
+files = ["**/*.js"]
+severity = "warning"

@@ -1,0 +1,6 @@
+.candidate/
+.vscode-test/
+node_modules/
+.sf/
+.sfdx/
+*.vsix

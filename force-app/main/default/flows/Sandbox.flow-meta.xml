@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>65.0</apiVersion>
+    <assignments>
+        <name>Increment</name>
+        <label>Increment</label>
+        <locationX>100</locationX>
+        <locationY>200</locationY>
+        <assignmentItems>
+            <assignToReference>recordCount</assignToReference>
+            <operator>Add</operator>
+            <value><numberValue>1</numberValue></value>
+        </assignmentItems>
+    </assignments>
+    <label>Sandbox</label>
+    <processType>AutoLaunchedFlow</processType>
+    <start>
+        <locationX>100</locationX>
+        <locationY>0</locationY>
+        <connector><targetReference>Increment</targetReference></connector>
+    </start>
+    <status>Draft</status>
+    <variables>
+        <name>recordCount</name>
+        <description>Counter used by the fixture.</description>
+        <dataType>Number</dataType>
+        <isCollection>false</isCollection>
+        <isInput>true</isInput>
+        <isOutput>false</isOutput>
+        <scale>0</scale>
+    </variables>
+</Flow>

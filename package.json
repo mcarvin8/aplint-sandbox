@@ -1,0 +1,12 @@
+{
+  "name": "aplint-sandbox",
+  "private": true,
+  "version": "0.0.1",
+  "scripts": {
+    "test": "node test/run.mjs"
+  },
+  "devDependencies": {
+    "@vscode/test-electron": "4.0.0",
+    "adm-zip": "0.6.1"
+  }
+}
