@@ -2,6 +2,18 @@
 
 A small Salesforce DX project for testing [aplint](https://github.com/mcarvin8/aplint) and its [VS Code extension](https://github.com/mcarvin8/aplint-vscode). The findings are intentional. These files are editor fixtures, not a deployable Salesforce package. No org connection is needed.
 
+## GitHub Actions
+
+The [sandbox workflow](https://github.com/mcarvin8/aplint-sandbox/actions/workflows/aplint.yml)
+runs [mcarvin8/aplint-action@v1](https://github.com/mcarvin8/aplint-action) with the latest
+aplint release on pull requests and pushes to main. Use **Run workflow** to check a new
+release without changing the fixtures.
+
+The workflow reads the project's `aplint.toml` and requests JSON with `fail-on-findings: false`
+so the seven intentional findings can be inspected. It checks each file, rule and severity
+against the [expected findings](#manual-checks), including both AL705 findings. It also
+checks the Action's counts and lint exit code. Missing, extra or changed findings fail CI.
+
 ## Run the editor tests
 
 Use Node.js 24 and a trusted VSIX for your OS and architecture. The runner opens the unpacked extension in VS Code's Extension Development Host. It copies the fixtures to a temporary folder, uses an isolated test profile, and disables other installed extensions.
