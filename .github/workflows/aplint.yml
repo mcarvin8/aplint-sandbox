@@ -1,0 +1,38 @@
+name: aplint sandbox
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  fixtures:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Scan the Salesforce fixtures
+        uses: mcarvin8/aplint-action@v1
+        id: lint
+        with:
+          paths: force-app
+          format: json
+          fail-on-findings: 'false'
+
+      - name: Verify the expected findings
+        env:
+          REPORT: ${{ steps.lint.outputs.report }}
+          FINDINGS: ${{ steps.lint.outputs.findings }}
+          ERRORS: ${{ steps.lint.outputs.errors }}
+          WARNINGS: ${{ steps.lint.outputs.warnings }}
+          INFO: ${{ steps.lint.outputs.info }}
+          EXIT_CODE: ${{ steps.lint.outputs.exit-code }}
+        run: node test/action.mjs
