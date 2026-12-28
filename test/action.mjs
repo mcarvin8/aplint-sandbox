@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { appendFileSync, readFileSync } from 'node:fs';
 import { relative, sep } from 'node:path';
 
 const expected = [
@@ -12,11 +12,39 @@ const expected = [
   'triggers/AccountSandbox.trigger AL205 info',
 ];
 
-const report = JSON.parse(readFileSync(process.env.REPORT, 'utf8'));
-const actual = report.map(({ path, code, severity }) => {
-  const file = relative('force-app/main/default', path).split(sep).join('/');
-  return `${file} ${code} ${severity}`;
+const raw = readFileSync(process.env.REPORT, 'utf8');
+const report = JSON.parse(raw);
+assert.equal(report.version, '2.1.0');
+assert.equal(report.runs.length, 1);
+const [run] = report.runs;
+assert.equal(run.tool.driver.name, 'aplint');
+
+const summary = [
+  '## SARIF 2.1.0 report',
+  '',
+  `[Download aplint.sarif](${process.env.ARTIFACT_URL}) - The sandbox findings are intentional.`,
+  '',
+  '| Level | Rule | File | Line | Column | Message |',
+  '| --- | --- | --- | ---: | ---: | --- |',
+];
+const cell = (text) => text.replace(/[\r\n]+/g, ' ').replace(/[\\|`*_[\]<>]/g, '\\$&');
+const actual = run.results.map(({ ruleId, level, locations, message }) => {
+  const { artifactLocation, region } = locations[0].physicalLocation;
+  const file = relative('force-app/main/default', decodeURIComponent(artifactLocation.uri)).split(sep).join('/');
+  const { startLine, startColumn } = region;
+  assert.ok(Number.isInteger(startLine) && startLine > 0);
+  assert.ok(Number.isInteger(startColumn) && startColumn > 0);
+  assert.ok(message.text.trim());
+  summary.push(`| ${cell(level)} | ${cell(ruleId)} | ${cell(file)} | ${startLine} | ${startColumn} | ${cell(message.text)} |`);
+  return `${file} ${ruleId} ${level === 'note' ? 'info' : level}`;
 });
+
+if (process.env.GITHUB_STEP_SUMMARY) {
+  const fence = '`'.repeat(Math.max(3, ...Array.from(raw.matchAll(/`+/g), m => m[0].length + 1)));
+  summary.push('', '<details><summary>View raw SARIF</summary>', '', fence + 'json', raw, fence, '', '</details>', '');
+  appendFileSync(process.env.GITHUB_STEP_SUMMARY, summary.join('\n'));
+}
+
 assert.deepEqual(actual.sort(), expected);
 assert.equal(process.env.FINDINGS, String(expected.length));
 assert.equal(process.env.ERRORS, '1');

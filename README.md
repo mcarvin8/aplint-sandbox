@@ -9,10 +9,15 @@ runs [mcarvin8/aplint-action@v1](https://github.com/mcarvin8/aplint-action) with
 aplint release on pull requests and pushes to main. Use **Run workflow** to check a new
 release without changing the fixtures.
 
-The workflow reads the project's `aplint.toml` and requests JSON with `fail-on-findings: false`
+The workflow reads the project's `aplint.toml` and requests SARIF with `fail-on-findings: false`
 so the seven intentional findings can be inspected. It checks each file, rule and severity
 against the [expected findings](#manual-checks), including both AL705 findings. It also
 checks the Action's counts and lint exit code. Missing, extra or changed findings fail CI.
+
+Open a workflow run's summary to see the rule, severity, location and message for each
+finding. Expand **View raw SARIF** to inspect the SARIF 2.1.0 file or download the
+`aplint-sarif` artifact. The workflow does not publish the intentional findings to
+GitHub code scanning.
 
 ## Run the editor tests
 

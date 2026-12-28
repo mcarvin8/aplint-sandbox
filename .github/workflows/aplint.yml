@@ -24,11 +24,20 @@ jobs:
         id: lint
         with:
           paths: force-app
-          format: json
+          format: sarif
           fail-on-findings: 'false'
 
-      - name: Verify the expected findings
+      - name: Upload the SARIF report
+        uses: actions/upload-artifact@v7
+        id: sarif
+        with:
+          name: aplint-sarif
+          path: ${{ steps.lint.outputs.report }}
+          if-no-files-found: error
+
+      - name: Summarize SARIF and verify the expected findings
         env:
+          ARTIFACT_URL: ${{ steps.sarif.outputs.artifact-url }}
           REPORT: ${{ steps.lint.outputs.report }}
           FINDINGS: ${{ steps.lint.outputs.findings }}
           ERRORS: ${{ steps.lint.outputs.errors }}
