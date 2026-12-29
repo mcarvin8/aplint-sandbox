@@ -29,6 +29,22 @@ exports.run = async () => {
     console.log('PASS', path, expected);
     return doc;
   };
+  const lwc = 'LP031,LT004,LW012,LW028,LW031,SandboxMarker';
+  const js = await open('lwc/sandbox/sandbox.js', lwc);
+  assert.equal(issues(js.uri).find(d => d.code === 'SandboxMarker').message, 'Resolve this sandbox marker.');
+  assert.equal(issues(js.uri).find(d => d.code === 'LW012').severity, vscode.DiagnosticSeverity.Error);
+  const jsDisk = await workspace.fs.readFile(js.uri);
+  const edit = new vscode.WorkspaceEdit();
+  const start = issues(js.uri).find(d => d.code === 'LT004').range.start;
+  edit.replace(js.uri, js.lineAt(start.line).range, "    return search({ term: 'Acme' });");
+  assert.ok(await workspace.applyEdit(edit));
+  await waitFor(() => codes(js.uri) === 'LP031,LW012,LW028,LW031,SandboxMarker', 'unsaved Apex call correction');
+  assert.ok(js.isDirty);
+  assert.deepEqual(await workspace.fs.readFile(js.uri), jsDisk);
+  await commands.executeCommand('workbench.action.files.revert');
+  await waitFor(() => codes(js.uri) === lwc, 'LWC revert');
+  console.log('PASS automatic LWC diagnostics, unsaved correction and revert');
+
   const original = 'AL108,AL203,AL212';
   const doc = await open('classes/SandboxTest.cls', original);
   const { uri } = doc;
@@ -55,8 +71,6 @@ exports.run = async () => {
   await waitFor(() => codes(uri) === original, 'revert');
   const trigger = await open('triggers/AccountSandbox.trigger', 'AL205');
   const flow = await open('flows/Sandbox.flow-meta.xml', 'AL705,AL705');
-  const js = await open('lwc/sandbox/sandbox.js', 'SandboxMarker');
-  assert.equal(issues(js.uri)[0].message, 'Resolve this sandbox marker.');
   const config = Uri.joinPath(root, 'aplint.toml');
   const settings = Buffer.from(await workspace.fs.readFile(config)).toString();
   await workspace.fs.writeFile(config, Buffer.from(settings.replace('severity = "error"', 'severity = "info"')));
@@ -64,6 +78,6 @@ exports.run = async () => {
   console.log('PASS live configuration reload');
   await commands.executeCommand('aplint.restart');
   await waitFor(() => codes(uri) === original && codes(trigger.uri) === 'AL205' &&
-    codes(flow.uri) === 'AL705,AL705' && codes(js.uri) === 'SandboxMarker', 'restart');
+    codes(flow.uri) === 'AL705,AL705' && codes(js.uri) === lwc, 'restart');
   console.log('PASS restart');
 };
