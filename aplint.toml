@@ -1,4 +1,4 @@
-select = ["AL108", "AL203", "AL205", "AL212", "AL705", "AL901", "SandboxMarker"]
+select = ["AL108", "AL203", "AL205", "AL212", "AL705", "AL901", "LP031", "LT004", "LW012", "LW028", "LW031", "SandboxMarker"]
 
 [rules.AL212]
 severity = "error"
