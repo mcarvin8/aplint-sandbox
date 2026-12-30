@@ -56,6 +56,20 @@ exports.run = async () => {
   await commands.executeCommand('workbench.action.files.revert');
   await waitFor(() => codes(helper.uri) === checks, 'component checks revert');
 
+  const typedCodes = 'LP031,LT004,LW019';
+  const typed = await open('lwc/sandbox/typedChecks.ts', typedCodes);
+  const typedDisk = await workspace.fs.readFile(typed.uri);
+  const typedEdit = new vscode.WorkspaceEdit();
+  const typedCall = issues(typed.uri).find(d => d.code === 'LT004').range.start;
+  typedEdit.replace(typed.uri, typed.lineAt(typedCall.line).range, "    return search({ term: 'Acme' });");
+  assert.ok(await workspace.applyEdit(typedEdit));
+  await waitFor(() => codes(typed.uri) === 'LP031,LW019', 'unsaved TypeScript Apex call correction');
+  assert.ok(typed.isDirty);
+  assert.deepEqual(await workspace.fs.readFile(typed.uri), typedDisk);
+  await commands.executeCommand('workbench.action.files.revert');
+  await waitFor(() => codes(typed.uri) === typedCodes, 'TypeScript revert');
+  console.log('PASS automatic TypeScript diagnostics, unsaved correction and revert');
+
   const bundle = 'aura/AuraSandbox/AuraSandbox';
   const controller = await open(bundle + 'Controller.js', 'AU003,AU006');
   const prefix = new vscode.WorkspaceEdit();
@@ -104,6 +118,6 @@ exports.run = async () => {
   await waitFor(() => codes(uri) === original && codes(trigger.uri) === 'AL205' &&
     codes(flow.uri) === 'AL705,AL705' && codes(js.uri) === lwc && codes(helper.uri) === checks &&
     codes(controller.uri) === 'AU003,AU006' && codes(auraHelper.uri) === 'AU001,AU002,AU004,AU005' &&
-    codes(renderer.uri) === 'AU007,AU008', 'restart');
+    codes(renderer.uri) === 'AU007,AU008' && codes(typed.uri) === typedCodes, 'restart');
   console.log('PASS restart');
 };

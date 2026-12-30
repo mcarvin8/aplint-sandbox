@@ -10,7 +10,7 @@ aplint release on pull requests and pushes to main. Use **Run workflow** to chec
 release without changing the fixtures.
 
 The workflow reads the project's `aplint.toml` and requests SARIF with `fail-on-findings: false`
-so the 35 intentional findings can be inspected. It checks each file, rule and severity
+so the 38 intentional findings can be inspected. It checks each file, rule and severity
 against the [expected findings](#manual-checks), including both AL705 findings. It also
 checks the Action's counts and lint exit code. Missing, extra or changed findings fail CI.
 
@@ -21,7 +21,7 @@ GitHub code scanning.
 
 ## Run the editor tests
 
-Use Node.js 24 and a trusted VSIX for your OS and architecture with aplint 0.13.0 or newer and automatic Aura and LWC JavaScript support. The runner opens the unpacked extension in VS Code's Extension Development Host. It copies the fixtures to a temporary folder, uses an isolated test profile, and disables other installed extensions.
+Use Node.js 24 and a trusted VSIX for your OS and architecture with aplint 0.13.1 or newer and automatic LWC TypeScript support. The runner opens the unpacked extension in VS Code's Extension Development Host. It copies the fixtures to a temporary folder, uses an isolated test profile, and disables other installed extensions.
 
 ```sh
 npm ci
@@ -30,11 +30,11 @@ npm test -- /path/to/aplint-vscode-linux-x64.vsix
 
 You can also pass a built extension directory. By default `npm test` uses a sibling `../aplint-vscode` checkout. Run `npm ci`, `npm run server` and `npm run build` there first. Set `VSCODE_EXECUTABLE_PATH` to your VS Code executable to use an existing installation. Otherwise the test runner downloads VS Code. On headless Linux, use `xvfb-run -a npm test`.
 
-The runner prints the CLI findings and opens the LWC module first. It corrects an Apex call in memory, checks that only LT004 clears and reverts the edit. In the helper module it replaces Event with CustomEvent, verifies only LW019 clears and reverts. It corrects and reverts an Aura event prefix, then applies an Apex quick fix and then fix all, verifying that unsaved edits leave the files on disk unchanged. It reverts the buffer, changes the severity in the temporary configuration and checks that diagnostics survive a server restart.
+The runner prints the CLI findings and opens the LWC module first. It corrects Apex calls in JavaScript and TypeScript buffers, checks that only LT004 clears and reverts each edit. In the helper module it replaces Event with CustomEvent, verifies only LW019 clears and reverts. It corrects and reverts an Aura event prefix, then applies an Apex quick fix and then fix all, verifying that unsaved edits leave the files on disk unchanged. It reverts the buffer, changes the severity in the temporary configuration and checks that diagnostics survive a server restart.
 
 ## Manual checks
 
-Open the repository as a trusted workspace and open all eight files below. Use the Problems panel to review 35 aplint findings (2 errors, 29 warnings and 4 informational findings). The project selects a small set of rules for predictable results.
+Open the repository as a trusted workspace and open all nine files below. Use the Problems panel to review 38 aplint findings (2 errors, 32 warnings and 4 informational findings). The project selects a small set of rules for predictable results.
 
 | File | Expected findings |
 | --- | --- |
@@ -46,10 +46,20 @@ Open the repository as a trusted workspace and open all eight files below. Use t
 | `flows/Sandbox.flow-meta.xml` | AL705 on the Flow and its assignment |
 | `lwc/sandbox/sandbox.js` | LP031 legacy wire service, LW028 public boolean default, LW031 missing wire adapter, LW012 HTML access (error), LT004 Apex call arguments and the custom Regex rule SandboxMarker |
 | `lwc/sandbox/componentChecks.js` | One warning for each of the 15 LWC rules added in aplint 0.12.0 |
+| `lwc/sandbox/typedChecks.ts` | LP031 type-only wire-service import, LT004 Apex call arguments and LW019 Event constructor |
 
 Open `sandbox.js` without setting `aplint.additionalFilePatterns`. Replace `search('Acme')`
 with `search({ term: 'Acme' })` and confirm LT004 clears before saving. The other five
 findings should remain. Revert the file to restore the original diagnostics.
+
+### Check LWC TypeScript
+
+Open `typedChecks.ts` without adding file patterns or a `tsconfig.json`. Replace
+`search('Acme')` with `search({ term: 'Acme' })`. LT004 should clear before saving
+while LP031 and LW019 remain. Revert to restore all three warnings.
+
+The same type-only import in `types.d.ts` should produce no aplint findings.
+The CLI and editor exclude declaration files from LWC checks.
 
 ### Check Aura diagnostics
 
