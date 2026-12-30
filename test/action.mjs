@@ -3,6 +3,14 @@ import { appendFileSync, readFileSync } from 'node:fs';
 import { relative, sep } from 'node:path';
 
 const expected = [
+  'aura/AuraSandbox/AuraSandboxController.js AU003 warning',
+  'aura/AuraSandbox/AuraSandboxController.js AU006 warning',
+  'aura/AuraSandbox/AuraSandboxHelper.js AU001 warning',
+  'aura/AuraSandbox/AuraSandboxHelper.js AU002 warning',
+  'aura/AuraSandbox/AuraSandboxHelper.js AU004 warning',
+  'aura/AuraSandbox/AuraSandboxHelper.js AU005 warning',
+  'aura/AuraSandbox/AuraSandboxRenderer.js AU007 warning',
+  'aura/AuraSandbox/AuraSandboxRenderer.js AU008 warning',
   'classes/SandboxTest.cls AL108 warning',
   'classes/SandboxTest.cls AL203 info',
   'classes/SandboxTest.cls AL212 error',
@@ -68,7 +76,7 @@ if (process.env.GITHUB_STEP_SUMMARY) {
 assert.deepEqual(actual.sort(), expected);
 assert.equal(process.env.FINDINGS, String(expected.length));
 assert.equal(process.env.ERRORS, '2');
-assert.equal(process.env.WARNINGS, '21');
+assert.equal(process.env.WARNINGS, '29');
 assert.equal(process.env.INFO, '4');
 assert.equal(process.env.EXIT_CODE, '1');
 console.log(`Verified all ${expected.length} sandbox findings and Action outputs.`);
