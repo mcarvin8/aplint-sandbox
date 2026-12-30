@@ -8,6 +8,21 @@ const expected = [
   'classes/SandboxTest.cls AL212 error',
   'flows/Sandbox.flow-meta.xml AL705 info',
   'flows/Sandbox.flow-meta.xml AL705 info',
+  'lwc/sandbox/componentChecks.js LP004 warning',
+  'lwc/sandbox/componentChecks.js LP005 warning',
+  'lwc/sandbox/componentChecks.js LP007 warning',
+  'lwc/sandbox/componentChecks.js LP009 warning',
+  'lwc/sandbox/componentChecks.js LP027 warning',
+  'lwc/sandbox/componentChecks.js LP029 warning',
+  'lwc/sandbox/componentChecks.js LP032 warning',
+  'lwc/sandbox/componentChecks.js LW002 warning',
+  'lwc/sandbox/componentChecks.js LW003 warning',
+  'lwc/sandbox/componentChecks.js LW005 warning',
+  'lwc/sandbox/componentChecks.js LW006 warning',
+  'lwc/sandbox/componentChecks.js LW007 warning',
+  'lwc/sandbox/componentChecks.js LW008 warning',
+  'lwc/sandbox/componentChecks.js LW016 warning',
+  'lwc/sandbox/componentChecks.js LW019 warning',
   'lwc/sandbox/sandbox.js LP031 warning',
   'lwc/sandbox/sandbox.js LT004 warning',
   'lwc/sandbox/sandbox.js LW012 error',
@@ -53,7 +68,7 @@ if (process.env.GITHUB_STEP_SUMMARY) {
 assert.deepEqual(actual.sort(), expected);
 assert.equal(process.env.FINDINGS, String(expected.length));
 assert.equal(process.env.ERRORS, '2');
-assert.equal(process.env.WARNINGS, '6');
+assert.equal(process.env.WARNINGS, '21');
 assert.equal(process.env.INFO, '4');
 assert.equal(process.env.EXIT_CODE, '1');
 console.log(`Verified all ${expected.length} sandbox findings and Action outputs.`);

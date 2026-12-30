@@ -45,6 +45,17 @@ exports.run = async () => {
   await waitFor(() => codes(js.uri) === lwc, 'LWC revert');
   console.log('PASS automatic LWC diagnostics, unsaved correction and revert');
 
+  const checks = 'LP004,LP005,LP007,LP009,LP027,LP029,LP032,LW002,LW003,LW005,LW006,LW007,LW008,LW016,LW019';
+  const helper = await open('lwc/sandbox/componentChecks.js', checks);
+  const event = new vscode.WorkspaceEdit();
+  const eventLine = issues(helper.uri).find(d => d.code === 'LW019').range.start.line;
+  const line = helper.lineAt(eventLine);
+  event.replace(helper.uri, line.range, line.text.replace('new Event(', 'new CustomEvent('));
+  assert.ok(await workspace.applyEdit(event));
+  await waitFor(() => codes(helper.uri) === checks.replace(',LW019', ''), 'unsaved CustomEvent correction');
+  await commands.executeCommand('workbench.action.files.revert');
+  await waitFor(() => codes(helper.uri) === checks, 'component checks revert');
+
   const original = 'AL108,AL203,AL212';
   const doc = await open('classes/SandboxTest.cls', original);
   const { uri } = doc;
@@ -78,6 +89,6 @@ exports.run = async () => {
   console.log('PASS live configuration reload');
   await commands.executeCommand('aplint.restart');
   await waitFor(() => codes(uri) === original && codes(trigger.uri) === 'AL205' &&
-    codes(flow.uri) === 'AL705,AL705' && codes(js.uri) === lwc, 'restart');
+    codes(flow.uri) === 'AL705,AL705' && codes(js.uri) === lwc && codes(helper.uri) === checks, 'restart');
   console.log('PASS restart');
 };
