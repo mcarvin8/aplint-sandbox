@@ -19,6 +19,24 @@ finding. Expand **View raw SARIF** to inspect the SARIF 2.1.0 file or download t
 `aplint-sarif` artifact. The workflow does not publish the intentional findings to
 GitHub code scanning.
 
+## Duplicate Apex code
+
+With aplint 0.13.2 or newer on your PATH, run these commands from the repository root.
+
+```sh
+aplint cpd fixtures/cpd --exit-zero
+node test/cpd.mjs
+```
+
+The East and West account selectors share a 101-token block. An extra comment in
+the West copy shifts its end by one line without changing the token count.
+The test checks both source ranges, the default findings exit code, `--exit-zero`
+and thresholds of 101 and 102 tokens.
+
+CI runs the standalone CLI cached by the Action and adds the locations to the job
+summary. Keeping these classes outside `force-app` preserves the 38 SARIF findings
+and keeps the duplicates out of editor tests.
+
 ## Run the editor tests
 
 Use Node.js 24 and a trusted VSIX for your OS and architecture with aplint 0.13.1 or newer and automatic LWC TypeScript support. The runner opens the unpacked extension in VS Code's Extension Development Host. It copies the fixtures to a temporary folder, uses an isolated test profile, and disables other installed extensions.
