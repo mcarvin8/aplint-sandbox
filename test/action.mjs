@@ -37,6 +37,9 @@ const expected = [
   'lwc/sandbox/sandbox.js LW028 warning',
   'lwc/sandbox/sandbox.js LW031 warning',
   'lwc/sandbox/sandbox.js SandboxMarker warning',
+  'lwc/sandbox/typedChecks.ts LP031 warning',
+  'lwc/sandbox/typedChecks.ts LT004 warning',
+  'lwc/sandbox/typedChecks.ts LW019 warning',
   'triggers/AccountSandbox.trigger AL205 info',
 ];
 
@@ -76,7 +79,7 @@ if (process.env.GITHUB_STEP_SUMMARY) {
 assert.deepEqual(actual.sort(), expected);
 assert.equal(process.env.FINDINGS, String(expected.length));
 assert.equal(process.env.ERRORS, '2');
-assert.equal(process.env.WARNINGS, '29');
+assert.equal(process.env.WARNINGS, '32');
 assert.equal(process.env.INFO, '4');
 assert.equal(process.env.EXIT_CODE, '1');
 console.log(`Verified all ${expected.length} sandbox findings and Action outputs.`);
