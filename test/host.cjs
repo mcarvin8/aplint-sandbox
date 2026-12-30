@@ -56,6 +56,19 @@ exports.run = async () => {
   await commands.executeCommand('workbench.action.files.revert');
   await waitFor(() => codes(helper.uri) === checks, 'component checks revert');
 
+  const bundle = 'aura/AuraSandbox/AuraSandbox';
+  const controller = await open(bundle + 'Controller.js', 'AU003,AU006');
+  const prefix = new vscode.WorkspaceEdit();
+  const call = controller.lineAt(issues(controller.uri).find(d => d.code === 'AU003').range.start.line);
+  prefix.replace(controller.uri, call.range, call.text.replace('c:Ready', 'markup://c:Ready'));
+  assert.ok(await workspace.applyEdit(prefix));
+  await waitFor(() => codes(controller.uri) === 'AU006', 'unsaved Aura event correction');
+  assert.ok(controller.isDirty);
+  await commands.executeCommand('workbench.action.files.revert');
+  await waitFor(() => codes(controller.uri) === 'AU003,AU006', 'Aura controller revert');
+  const auraHelper = await open(bundle + 'Helper.js', 'AU001,AU002,AU004,AU005');
+  const renderer = await open(bundle + 'Renderer.js', 'AU007,AU008');
+
   const original = 'AL108,AL203,AL212';
   const doc = await open('classes/SandboxTest.cls', original);
   const { uri } = doc;
@@ -89,6 +102,8 @@ exports.run = async () => {
   console.log('PASS live configuration reload');
   await commands.executeCommand('aplint.restart');
   await waitFor(() => codes(uri) === original && codes(trigger.uri) === 'AL205' &&
-    codes(flow.uri) === 'AL705,AL705' && codes(js.uri) === lwc && codes(helper.uri) === checks, 'restart');
+    codes(flow.uri) === 'AL705,AL705' && codes(js.uri) === lwc && codes(helper.uri) === checks &&
+    codes(controller.uri) === 'AU003,AU006' && codes(auraHelper.uri) === 'AU001,AU002,AU004,AU005' &&
+    codes(renderer.uri) === 'AU007,AU008', 'restart');
   console.log('PASS restart');
 };
