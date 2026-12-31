@@ -19,6 +19,31 @@ finding. Expand **View raw SARIF** to inspect the SARIF 2.1.0 file or download t
 `aplint-sarif` artifact. The workflow does not publish the intentional findings to
 GitHub code scanning.
 
+## Salesforce metadata validation
+
+With aplint 0.14.0 or newer on your PATH, run `node test/metadata.mjs` from the repository
+root. To inspect the ten intentional warnings directly, run these commands from the root.
+
+```sh
+cd fixtures/metadata
+aplint check src --select metadata --exit-zero
+```
+
+The [order project](fixtures/metadata) has its own `aplint.toml` and package directory.
+It enables all four inventory flags so a missing reference counts as a warning. In a real
+project, enable only the metadata types you keep complete locally.
+
+| Rules | References |
+| --- | --- |
+| MD001-MD003 | Permission set access to an Apex class, object and field |
+| MD004-MD005 | Flow action and subflow targets |
+| MD006-MD010 | LWC imports of an Apex class, missing method, unexposed method, object and field |
+
+The test ignores configuration first to verify that metadata checks are opt-in. It then
+checks each SARIF rule ID, severity, file and line, repairs the references in a temporary
+copy and verifies zero findings with and without the cache. CI lists the warnings in the
+job summary and uploads `aplint-metadata-sarif` separately from the editor fixtures.
+
 ## Duplicate code detection
 
 With aplint 0.13.3 or newer on your PATH, run these commands from the repository root.

@@ -1,0 +1,5 @@
+{
+  "packageDirectories": [{ "path": "src", "default": true }],
+  "namespace": "",
+  "sourceApiVersion": "65.0"
+}
