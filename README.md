@@ -19,23 +19,28 @@ finding. Expand **View raw SARIF** to inspect the SARIF 2.1.0 file or download t
 `aplint-sarif` artifact. The workflow does not publish the intentional findings to
 GitHub code scanning.
 
-## Duplicate Apex code
+## Duplicate code detection
 
-With aplint 0.13.2 or newer on your PATH, run these commands from the repository root.
+With aplint 0.13.3 or newer on your PATH, run these commands from the repository root.
 
 ```sh
-aplint cpd fixtures/cpd --exit-zero
+aplint cpd fixtures/cpd --language all --exit-zero
 node test/cpd.mjs
 ```
 
-The East and West account selectors share a 101-token block. An extra comment in
-the West copy shifts its end by one line without changing the token count.
-The test checks both source ranges, the default findings exit code, `--exit-zero`
-and thresholds of 101 and 102 tokens.
+Each East/West pair in [fixtures/cpd](fixtures/cpd) shares one block at the default
+100-token threshold. The examples include Apex classes, JavaScript and TypeScript
+selectors, HTML templates, a Visualforce page and component, and XML permission sets.
 
-CI runs the standalone CLI cached by the Action and adds the locations to the job
-summary. Keeping these classes outside `force-app` preserves the 38 SARIF findings
-and keeps the duplicates out of editor tests.
+The test compares all six language scans with the combined JSON report, including
+token counts, source ranges and exit codes. The JavaScript and TypeScript selectors
+share a body but must stay in separate groups. Try `--minimum-tokens 110` with
+`--language all` to keep only XML, Visualforce and TypeScript. Without a language
+flag, only the 101-token Apex group appears.
+
+CI reuses the CLI cached by the Action and adds a table of both locations for
+each language to the job summary. Keeping these files outside `force-app` preserves
+the 38 SARIF findings and keeps the duplicates out of editor tests.
 
 ## Run the editor tests
 

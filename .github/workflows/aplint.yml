@@ -46,7 +46,7 @@ jobs:
           EXIT_CODE: ${{ steps.lint.outputs.exit-code }}
         run: node test/action.mjs
 
-      - name: Verify duplicate Apex blocks with the CLI cached by the Action
+      - name: Verify duplicate blocks across six languages with the CLI cached by the Action
         env:
           VERSION: ${{ steps.lint.outputs.version }}
         run: node test/cpd.mjs "$RUNNER_TOOL_CACHE/aplint/$VERSION/x86_64-unknown-linux-gnu/aplint"
