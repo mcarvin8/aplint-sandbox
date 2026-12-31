@@ -50,3 +50,15 @@ jobs:
         env:
           VERSION: ${{ steps.lint.outputs.version }}
         run: node test/cpd.mjs "$RUNNER_TOOL_CACHE/aplint/$VERSION/x86_64-unknown-linux-gnu/aplint"
+
+      - name: Verify metadata references before and after repairs
+        env:
+          VERSION: ${{ steps.lint.outputs.version }}
+        run: node test/metadata.mjs "$RUNNER_TOOL_CACHE/aplint/$VERSION/x86_64-unknown-linux-gnu/aplint" metadata.sarif
+
+      - name: Upload metadata warnings before repairs
+        uses: actions/upload-artifact@v7
+        with:
+          name: aplint-metadata-sarif
+          path: metadata.sarif
+          if-no-files-found: error
