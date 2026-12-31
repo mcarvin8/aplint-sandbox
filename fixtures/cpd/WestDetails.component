@@ -1,0 +1,16 @@
+<apex:component>
+    <apex:attribute name="account" type="Account" description="Selected account"/>
+    <apex:pageBlock title="Account details">
+        <apex:outputField value="{!account.Name}"/>
+        <apex:outputField value="{!account.Phone}"/>
+        <apex:outputField value="{!account.Website}"/>
+        <apex:outputField value="{!account.Industry}"/>
+        <apex:outputField value="{!account.Type}"/>
+        <apex:outputField value="{!account.AnnualRevenue}"/>
+        <apex:outputField value="{!account.BillingStreet}"/>
+        <apex:outputField value="{!account.BillingCity}"/>
+        <apex:outputField value="{!account.BillingState}"/>
+        <apex:outputField value="{!account.BillingPostalCode}"/>
+        <apex:outputField value="{!account.BillingCountry}"/>
+    </apex:pageBlock>
+</apex:component>
