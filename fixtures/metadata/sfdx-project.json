@@ -1,5 +1,13 @@
 {
-  "packageDirectories": [{ "path": "src", "default": true }],
+  "packageDirectories": [
+    {
+      "path": "src",
+      "default": true,
+      "package": "Orders",
+      "dependencies": [{ "package": "Billing", "versionNumber": "1.0.0.LATEST" }]
+    },
+    { "path": "billing", "package": "Billing" }
+  ],
   "namespace": "",
   "sourceApiVersion": "65.0"
 }
