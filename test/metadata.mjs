@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { appendFileSync, cpSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { appendFileSync, cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 
@@ -33,7 +33,7 @@ function scan(wanted, ...args) {
     return `${item.ruleId} ${artifactLocation.uri}:${region.startLine}`;
   });
   assert.deepEqual(findings.sort(), wanted);
-  return result.stdout;
+  return result;
 }
 
 function repair(file, contents) {
@@ -45,7 +45,7 @@ function repair(file, contents) {
 try {
   cpSync('fixtures/metadata', root, { recursive: true });
   scan([], '--isolated');
-  const sarif = scan(expected);
+  const sarif = scan(expected).stdout;
   scan(expected, '--cache');
   if (process.argv[3]) writeFileSync(process.argv[3], sarif);
 
@@ -60,11 +60,39 @@ try {
   scan([], '--cache');
   scan([]);
 
+  // Billing is outside the scan paths. Only its LWC caller should miss the cache.
+  const relationship = ['MD010 src/lwc/billingPanel/billingPanel.js:1'];
+  const lookup = join(root, 'billing/objects/Contact/fields/Billing__c.field-meta.xml');
+  const original = readFileSync(lookup, 'utf8');
+  const project = join(root, 'sfdx-project.json');
+  const settings = JSON.parse(readFileSync(project, 'utf8'));
+  function cached(wanted, misses) {
+    const result = scan(wanted, '--cache', '--stats');
+    assert.equal(Number(/misses=(\d+)/.exec(result.stderr)?.[1]), misses, result.stderr);
+    assert.deepEqual(JSON.parse(result.stdout), JSON.parse(scan(wanted).stdout));
+    return result.stdout;
+  }
+  cached([], 0);
+  writeFileSync(lookup, original.replace('Account', 'Contact'));
+  assert.match(cached(relationship, 1), /Contact\.Tier__c/);
+  writeFileSync(lookup, original);
+  cached([], 1);
+  const orders = settings.packageDirectories[0];
+  const dependencies = orders.dependencies;
+  orders.dependencies = [];
+  writeFileSync(project, JSON.stringify(settings));
+  assert.match(cached(relationship, 1), /package 'Billing'/);
+  orders.dependencies = dependencies;
+  writeFileSync(project, JSON.stringify(settings));
+  cached([], 1);
+
   const summary = [
     '## Salesforce metadata',
     '',
     'No checks enabled by default. With all inventories enabled, ten warnings cleared after repairs',
     'on both cached and fresh scans.',
+    '',
+    'Changing the parent lookup or removing the Billing dependency refreshed only billingPanel.',
     '',
     ...expected.map(entry => '- `' + entry + '`'),
     '',
