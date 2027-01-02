@@ -19,6 +19,14 @@ finding. Expand **View raw SARIF** to inspect the SARIF 2.1.0 file or download t
 `aplint-sarif` artifact. The workflow does not publish the intentional findings to
 GitHub code scanning.
 
+## Apex graph preview
+
+With aplint 0.15.1 or newer, run `node test/graph.mjs` from the repository root.
+The [shared controls](https://github.com/mcarvin8/aplint/blob/main/docs/graph-validation.md)
+exercise five findings across three opt-in rules. The runner checks default selection
+and edits a temporary helper to verify cache invalidation. To inspect the traces directly,
+run `aplint check fixtures/graph --select graph --exit-zero`.
+
 ## Salesforce metadata validation
 
 With aplint 0.14.1 or newer on your PATH, run `node test/metadata.mjs` from the repository
