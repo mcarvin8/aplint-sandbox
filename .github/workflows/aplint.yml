@@ -51,6 +51,11 @@ jobs:
           VERSION: ${{ steps.lint.outputs.version }}
         run: node test/cpd.mjs "$RUNNER_TOOL_CACHE/aplint/$VERSION/x86_64-unknown-linux-gnu/aplint"
 
+      - name: Verify graph checks after helper edits
+        env:
+          VERSION: ${{ steps.lint.outputs.version }}
+        run: node test/graph.mjs "$RUNNER_TOOL_CACHE/aplint/$VERSION/x86_64-unknown-linux-gnu/aplint"
+
       - name: Verify metadata references before and after repairs
         env:
           VERSION: ${{ steps.lint.outputs.version }}
